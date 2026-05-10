@@ -34,59 +34,61 @@ def convert_hanzi_to_pinyin(text: str, fmt: str = "tone") -> dict:
         return {"result": "", "segments": [], "format": fmt, "original": text}
 
     style_map = {
-        "tone": Style.TONE3,
+        "tone": Style.TONE,
         "num": Style.TONE3,
         "none": Style.NORMAL,
     }
-    style = style_map.get(fmt, Style.TONE3)
+    style = style_map.get(fmt, Style.TONE)
 
-    raw = pinyin(text, style=style, heteronym=True)
-
-    segments = []
-    pinyin_parts = []
-
-    for i, char in enumerate(text):
-        char_pinyins = raw[i]
-        # pick the first reading for plain output
-        first = char_pinyins[0]
-        pinyin_parts.append(first)
-
-        # detect tone number from the last digit in the pinyin string
-        tone = 5
-        if fmt == "num":
-            # tone number is appended by TONE3 style
-            # TONE3 produces things like "ni3", "hao3"
-            if first and first[-1].isdigit():
-                tone = int(first[-1])
-        elif fmt == "tone":
-            # find tone from raw pinyin (TONE3 yields trailing digit)
-            for pyr in char_pinyins:
-                if pyr and pyr[-1].isdigit():
-                    tone = int(pyr[-1])
-                    break
-        elif fmt == "none":
-            tone = 5
-
-        # For tone display format, strip the trailing digit
-        display_pinyin = first.rstrip("0123456789") if fmt == "tone" else first
-        if fmt == "num" and display_pinyin[-1:].isdigit():
-            pass  # keep the number
-        elif fmt == "none":
-            display_pinyin = first
-
-        segments.append({
-            "char": char,
-            "pinyin": first.rstrip("0123456789") if fmt == "tone" else first,
-            "tone": tone,
-            "alternatives": char_pinyins,
-            "display": display_pinyin,
-        })
-
+    # For tone format we need two passes: Style.TONE for display, Style.TONE3 for tone numbers
     if fmt == "tone":
-        # remove trailing digits from the joined result
-        result = " ".join(p.rstrip("0123456789") for p in pinyin_parts)
+        # Get accented pinyin for display
+        accented = pinyin(text, style=Style.TONE, heteronym=True)
+        # Get tone numbers from TONE3
+        tone3 = pinyin(text, style=Style.TONE3, heteronym=True)
+        segments = []
+        parts = []
+        for i, char in enumerate(text):
+            accented_options = accented[i]
+            tone3_options = tone3[i]
+            first_accented = accented_options[0]
+            first_tone3 = tone3_options[0]
+            parts.append(first_accented)
+
+            # Detect tone from trailing digit
+            tone = 5
+            if first_tone3 and first_tone3[-1].isdigit():
+                tone = int(first_tone3[-1])
+
+            segments.append({
+                "char": char,
+                "pinyin": first_accented,
+                "tone": tone,
+                "alternatives": accented_options,
+                "display": first_accented,
+            })
+        result = " ".join(parts)
     else:
-        result = " ".join(pinyin_parts)
+        raw = pinyin(text, style=style, heteronym=True)
+        segments = []
+        parts = []
+        for i, char in enumerate(text):
+            options = raw[i]
+            first = options[0]
+            parts.append(first)
+
+            tone = 5
+            if fmt == "num" and first and first[-1].isdigit():
+                tone = int(first[-1])
+
+            segments.append({
+                "char": char,
+                "pinyin": first,
+                "tone": tone,
+                "alternatives": options,
+                "display": first,
+            })
+        result = " ".join(parts)
 
     return {"result": result, "segments": segments, "format": fmt, "original": text}
 
