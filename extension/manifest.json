@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "pypinyin - Chinese to Pinyin",
+  "version": "1.0.0",
+  "description": "Quickly convert selected Chinese text to pinyin with tone color highlighting.",
+  "permissions": [
+    "contextMenus",
+    "clipboardWrite",
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "http://localhost:5000/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon.png",
+      "48": "icon.png",
+      "128": "icon.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  }
+}

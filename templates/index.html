@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>pypinyin Web - Chinese to Pinyin Converter</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔤 pypinyin Web</h1>
+            <p class="subtitle">Chinese Character to Pinyin Converter</p>
+            <p class="tagline">Enter Chinese text below and see its pinyin pronunciation instantly.</p>
+        </header>
+
+        <main>
+            <section class="input-section">
+                <textarea id="input-text" placeholder="请输入中文汉字，例如：你好世界" rows="4" autofocus></textarea>
+                <div class="controls">
+                    <div class="format-selector">
+                        <label for="format-select">Output Format:</label>
+                        <select id="format-select">
+                            <option value="tone">🎵 With Tone Marks (pīn yīn)</option>
+                            <option value="num">🔢 With Tone Numbers (pin1 yin1)</option>
+                            <option value="none">🔇 Without Tones (pin yin)</option>
+                        </select>
+                    </div>
+                    <button id="convert-btn">Convert</button>
+                    <button id="clear-btn">Clear</button>
+                </div>
+            </section>
+
+            <section class="output-section">
+                <div id="pinyin-display" class="pinyin-output">
+                    <span class="placeholder">Converted pinyin will appear here...</span>
+                </div>
+                <div id="pinyin-text" class="pinyin-text hidden"></div>
+                <button id="copy-btn" class="hidden">📋 Copy Result</button>
+            </section>
+
+            <section class="legend-section">
+                <h3>Tone Color Legend</h3>
+                <div class="legend">
+                    <span class="legend-item"><span class="tone-dot" style="background:#E74C3C"></span> 1st Tone (ˉ)</span>
+                    <span class="legend-item"><span class="tone-dot" style="background:#E67E22"></span> 2nd Tone (ˊ)</span>
+                    <span class="legend-item"><span class="tone-dot" style="background:#27AE60"></span> 3rd Tone (ˇ)</span>
+                    <span class="legend-item"><span class="tone-dot" style="background:#2980B9"></span> 4th Tone (ˋ)</span>
+                    <span class="legend-item"><span class="tone-dot" style="background:#7F8C8D"></span> Neutral Tone</span>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Powered by <a href="https://github.com/mozillazg/python-pinyin" target="_blank">pypinyin</a> &amp; Flask</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
