@@ -164,6 +164,14 @@ inputText.addEventListener("keydown", (e) => {
     }
 });
 
+// Auto-convert on load if ?text= query param
+const urlParams = new URLSearchParams(window.location.search);
+const initialText = urlParams.get('text');
+if (initialText) {
+  inputText.value = initialText;
+  setTimeout(convertText, 500);
+}
+
 // Also auto-convert when format changes (if there's input)
 formatSelect.addEventListener("change", () => {
     if (inputText.value.trim()) {
